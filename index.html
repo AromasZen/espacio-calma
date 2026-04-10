@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espacio Calma | Centro Integral de Psicología y Bienestar</title>
+    <meta name="description"
+        content="Te acompañamos en tu proceso de sanación con terapia presencial en Buenos Aires y online para todo el país.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- ===== MODAL DE RESERVA ===== -->
+    <div id="reserva-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+        <div class="modal-box glass">
+            <button id="modal-close" class="modal-close-btn" aria-label="Cerrar">
+                <i class="ph-bold ph-x"></i>
+            </button>
+
+            <!-- STEP 1: Formulario -->
+            <div id="step-form">
+                <div class="modal-header">
+                    <div class="modal-icon"><i class="ph-duotone ph-calendar-check"></i></div>
+                    <h2 id="modal-titulo">Agendá tu turno</h2>
+                    <p>Completá el formulario y te contactamos para confirmar.</p>
+                </div>
+
+                <form id="reserva-form" novalidate>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="nombre">Nombre completo *</label>
+                            <input type="text" id="nombre" name="nombre" placeholder="Ej: Ana García" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="telefono">Teléfono *</label>
+                            <input type="tel" id="telefono" name="telefono" placeholder="Ej: 11 4567-8901" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email (opcional)</label>
+                            <input type="email" id="email" name="email" placeholder="tu@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="servicio">Servicio *</label>
+                            <select id="servicio" name="servicio" required>
+                                <option value="">– Seleccioná un servicio –</option>
+                                <option value="Terapia Individual (Adultos)">Terapia Individual (Adultos)</option>
+                                <option value="Terapia de Pareja">Terapia de Pareja</option>
+                                <option value="Psicología para Adolescentes">Psicología para Adolescentes</option>
+                                <option value="Psiquiatría y Evaluación">Psiquiatría y Evaluación</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="modalidad">Modalidad *</label>
+                            <select id="modalidad" name="modalidad" required>
+                                <option value="">– Seleccioná –</option>
+                                <option value="Presencial">📍 Presencial (Buenos Aires)</option>
+                                <option value="Online">💻 Online (videollamada)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="fecha">Fecha deseada *</label>
+                            <input type="date" id="fecha" name="fecha" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="hora">Horario preferido *</label>
+                            <select id="hora" name="hora" required disabled title="Seleccioná primero una fecha">
+                                <option value="">– Seleccioná primero una fecha –</option>
+                            </select>
+                        </div>
+                        <div class="form-group form-group-full">
+                            <label for="mensaje">¿Hay algo que quieras contarnos? (opcional)</label>
+                            <textarea id="mensaje" name="mensaje" rows="3"
+                                placeholder="Ej: Es mi primera consulta, tengo ansiedad laboral..."></textarea>
+                        </div>
+                    </div>
+
+                    <div id="form-error" class="form-error" role="alert" hidden></div>
+
+                    <button type="submit" id="submit-btn" class="btn btn-primary btn-block">
+                        <i class="ph-bold ph-calendar-check"></i>
+                        <span>Confirmar reserva</span>
+                        <div class="btn-spinner" hidden></div>
+                    </button>
+                    <p class="form-note"><i class="ph-fill ph-lock"></i> Tus datos son confidenciales y nunca serán
+                        compartidos.</p>
+                </form>
+            </div>
+
+            <!-- STEP 2: Éxito -->
+            <div id="step-success" hidden>
+                <div class="success-content">
+                    <div class="success-icon"><i class="ph-fill ph-check-circle"></i></div>
+                    <h2>¡Turno solicitado!</h2>
+                    <p>Recibimos tu solicitud. Un profesional de Espacio Calma se va a comunicar con vos en breve para
+                        confirmar el turno.</p>
+                    <button id="close-success" class="btn btn-primary">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Navbar -->
+    <header>
+        <div class="container navbar">
+            <div class="logo">
+                <i class="ph-fill ph-plant"></i> Espacio Calma
+            </div>
+            <nav>
+                <a href="#inicio">Inicio</a>
+                <a href="#nosotros">Nosotros</a>
+                <a href="#servicios">Servicios</a>
+                <a href="#testimonios">Testimonios</a>
+            </nav>
+            <button class="btn btn-outline open-modal-btn" id="nav-reserva-btn">
+                <i class="ph-bold ph-calendar-plus"></i> Agendar cita
+            </button>
+        </div>
+    </header>
+
+    <!-- SECTION 1: HERO -->
+    <section id="inicio" class="hero">
+        <div class="container hero-content">
+            <div class="hero-text">
+                <span class="pre-title">Centro Integral de Psicología y Bienestar</span>
+                <h1>Tu bienestar empieza hoy. Encontrá tu espacio para sanar.</h1>
+                <p>Te acompañamos en tu proceso con profesionales de la salud mental cálidos y capacitados. Sesiones
+                    presenciales en Buenos Aires y online para todo el país.</p>
+                <div class="hero-actions">
+                    <button class="btn btn-primary open-modal-btn fade-up" id="hero-reserva-btn">
+                        <i class="ph-bold ph-calendar-plus"></i> Agendá tu primera cita
+                    </button>
+                    <a href="https://wa.me/1234567890" target="_blank" class="btn btn-whatsapp fade-up delay-1">
+                        <i class="ph-fill ph-whatsapp-logo"></i> Consultá por WhatsApp
+                    </a>
+                    <span class="support-text">Respuesta rápida. Sin compromiso.</span>
+                </div>
+            </div>
+            <div class="hero-image fade-in">
+                <img src="assets/hero_online_therapy.png" alt="Terapia Online desde casa">
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: SOBRE NOSOTROS -->
+    <section id="nosotros" class="about">
+        <div class="container about-content">
+            <div class="about-image fade-right">
+                <img src="assets/hands_empathy.png" alt="Manos sosteniéndose, empatía">
+            </div>
+            <div class="about-text fade-left">
+                <h2>Quiénes somos: El equipo detrás de "Espacio Calma"</h2>
+                <p>Somos un equipo multidisciplinario de psicólogos, psiquiatras y terapeutas unidos por una misma
+                    vocación: cuidar tu salud mental. Creemos en una terapia cercana, sin prejuicios y adaptada a tus
+                    tiempos. Llevamos más de 10 años acompañando a personas a encontrar su equilibrio, superar crisis y
+                    mejorar su calidad de vida. No sos un número de paciente más; sos una persona, y estamos acá para
+                    escucharte.</p>
+                <ul class="highlights">
+                    <li><i class="ph-bold ph-check-circle"></i> Profesionales matriculados y en constante actualización.
+                    </li>
+                    <li><i class="ph-bold ph-check-circle"></i> Enfoque personalizado e integral.</li>
+                    <li><i class="ph-bold ph-check-circle"></i> Espacio 100% confidencial y seguro.</li>
+                </ul>
+                <button class="btn btn-primary open-modal-btn" id="about-reserva-btn" style="margin-top:2rem;">
+                    <i class="ph-bold ph-calendar-plus"></i> Reservar mi turno
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: SERVICIOS -->
+    <section id="servicios" class="services">
+        <div class="container">
+            <div class="section-header text-center fade-up">
+                <h2>¿Cómo podemos acompañarte?</h2>
+            </div>
+            <div class="services-grid">
+                <div class="service-card glass fade-up" data-servicio="Terapia Individual (Adultos)">
+                    <div class="icon-wrapper"><i class="ph-duotone ph-user"></i></div>
+                    <h3>Terapia Individual (Adultos)</h3>
+                    <p>Un espacio a solas para trabajar la ansiedad, angustia, desarrollo personal o atravesar duelos.
+                    </p>
+                    <button class="btn btn-service open-modal-btn">Agendar cita <i
+                            class="ph-bold ph-arrow-right"></i></button>
+                </div>
+                <div class="service-card glass fade-up delay-1" data-servicio="Terapia de Pareja">
+                    <div class="icon-wrapper"><i class="ph-duotone ph-users"></i></div>
+                    <h3>Terapia de Pareja</h3>
+                    <p>Herramientas para mejorar la comunicación, resolver conflictos y reconectar desde el
+                        entendimiento.</p>
+                    <button class="btn btn-service open-modal-btn">Agendar cita <i
+                            class="ph-bold ph-arrow-right"></i></button>
+                </div>
+                <div class="service-card glass fade-up delay-2" data-servicio="Psicología para Adolescentes">
+                    <div class="icon-wrapper"><i class="ph-duotone ph-student"></i></div>
+                    <h3>Psicología para Adolescentes</h3>
+                    <p>Acompañamiento especializado para los desafíos, orientación vocacional y cambios de esta etapa
+                        vital.</p>
+                    <button class="btn btn-service open-modal-btn">Agendar cita <i
+                            class="ph-bold ph-arrow-right"></i></button>
+                </div>
+                <div class="service-card glass fade-up delay-3" data-servicio="Psiquiatría y Evaluación">
+                    <div class="icon-wrapper"><i class="ph-duotone ph-brain"></i></div>
+                    <h3>Psiquiatría y Evaluación</h3>
+                    <p>Abordaje médico integral y compasivo, trabajando en equipo con tu terapeuta para tu bienestar
+                        total.</p>
+                    <button class="btn btn-service open-modal-btn">Agendar cita <i
+                            class="ph-bold ph-arrow-right"></i></button>
+                </div>
+            </div>
+            <div class="text-center mt-4 fade-up">
+                <a href="https://wa.me/1234567890" target="_blank" class="btn btn-secondary">
+                    <i class="ph-fill ph-whatsapp-logo"></i> Consultar aranceles por WhatsApp
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: HORARIOS Y MODALIDADES -->
+    <section class="schedule">
+        <div class="container schedule-content">
+            <div class="schedule-text fade-right">
+                <h2>Horarios de Atención</h2>
+                <p>Nos adaptamos a tu rutina. Trabajamos con turnos programados para garantizar la puntualidad y el
+                    respeto por tu tiempo.</p>
+                <div class="schedule-details">
+                    <div class="time-block">
+                        <i class="ph-bold ph-calendar-blank"></i>
+                        <div>
+                            <strong>Lunes a Viernes</strong>
+                            <span>09:00 hs a 20:00 hs</span>
+                        </div>
+                    </div>
+                    <div class="time-block">
+                        <i class="ph-bold ph-calendar-check"></i>
+                        <div>
+                            <strong>Sábados</strong>
+                            <span>09:00 hs a 13:00 hs</span>
+                        </div>
+                    </div>
+                </div>
+                <h3>Modalidades</h3>
+                <ul class="modalities">
+                    <li><i class="ph-fill ph-map-pin"></i> <strong>Presencial:</strong> Consultorios en Buenos Aires,
+                        CABA.</li>
+                    <li><i class="ph-fill ph-laptop"></i> <strong>Online:</strong> Por videollamada (Meet/Zoom), estés
+                        donde estés.</li>
+                </ul>
+                <button class="btn btn-primary open-modal-btn" id="schedule-reserva-btn" style="margin-top:2rem;">
+                    <i class="ph-bold ph-calendar-plus"></i> Quiero reservar un turno
+                </button>
+            </div>
+            <div class="schedule-image fade-left">
+                <img src="assets/consulting_room.png" alt="Consultorio luminoso">
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: TESTIMONIOS -->
+    <section id="testimonios" class="testimonials">
+        <div class="container">
+            <div class="section-header text-center fade-up">
+                <h2>Lo que dicen nuestros pacientes</h2>
+            </div>
+            <div class="testimonials-grid">
+                <div class="testimonial-card glass fade-up">
+                    <i class="ph-fill ph-quotes"></i>
+                    <p>"Dudé mucho antes de empezar terapia, pero el equipo me hizo sentir súper cómoda desde el primer
+                        mensaje de WhatsApp. Es mi momento de paz en la semana."</p>
+                    <div class="author">
+                        <div class="avatar">L</div>
+                        <div class="author-info">
+                            <strong>Laura M.</strong>
+                            <span>Terapia Online</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card glass fade-up delay-1">
+                    <i class="ph-fill ph-quotes"></i>
+                    <p>"Excelentes profesionales. Fui por un tema de ansiedad laboral y me dieron herramientas muy
+                        prácticas. El consultorio además es hermoso."</p>
+                    <div class="author">
+                        <div class="avatar">M</div>
+                        <div class="author-info">
+                            <strong>Martín G.</strong>
+                            <span>Presencial</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card glass fade-up delay-2">
+                    <i class="ph-fill ph-quotes"></i>
+                    <p>"Llevamos a nuestro hijo adolescente y el cambio fue notable. Tienen mucha empatía para tratar
+                        con chicos."</p>
+                    <div class="author">
+                        <div class="avatar"><i class="ph-fill ph-users"></i></div>
+                        <div class="author-info">
+                            <strong>Familia Fernández</strong>
+                            <span>Adolescentes</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-image-container fade-in mt-4 text-center">
+                <img src="assets/tea_cup_relax.png" alt="Paz mental y bienestar" class="rounded-image small-img">
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 6: UBICACION Y CONTACTO FINAL -->
+    <section class="contact">
+        <div class="container contact-content glass">
+            <div class="contact-text fade-up">
+                <h2>¿Damos el primer paso?</h2>
+                <p>Estamos en el corazón de Buenos Aires, en un espacio pensado para tu comodidad. Si preferís no
+                    viajar, conectate desde tu casa.</p>
+                <div class="map-container">
+                    <iframe
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d105073.44367098418!2d-58.50333830420798!3d-34.61566245904588!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95bcca3b4ef90cbd%3A0xa0b3812e88e88e87!2sBuenos%20Aires%2C%20CABA!5e0!3m2!1ses-419!2sar!4v1700000000000!5m2!1ses-419!2sar"
+                        width="100%" height="250" style="border:0;" allowfullscreen="" loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+                <div class="cta-giant">
+                    <button id="contact-reserva-btn" class="btn btn-primary btn-giant open-modal-btn">
+                        <i class="ph-bold ph-calendar-plus"></i> Agendar mi primera cita
+                    </button>
+                    <a href="https://wa.me/1234567890" target="_blank" class="btn btn-whatsapp">
+                        <i class="ph-fill ph-whatsapp-logo"></i> Escribinos por WhatsApp
+                    </a>
+                    <span class="microcopy">Hacé clic, contanos qué estás buscando y te asignamos al profesional ideal
+                        para vos.</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container footer-content">
+            <div class="logo">
+                <i class="ph-fill ph-plant"></i> Espacio Calma
+            </div>
+            <p>&copy; 2026 Espacio Calma. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
